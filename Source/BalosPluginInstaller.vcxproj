@@ -65,6 +65,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="window.h" />
+    <ClInclude Include="languages.h" />
     <ClInclude Include="desktop.h" />
     <ClInclude Include="install.h" />
     <ClInclude Include="activity.h" />

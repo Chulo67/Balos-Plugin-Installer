@@ -20,13 +20,16 @@ gcc "${opts[@]}" cross/fixture.c -o obj/fixture
 gcc "${opts[@]}" obj/actions.c -o obj/actions
 ./obj/actions
 gcc "${opts[@]}" cross/sample.c -o obj/sample
-./obj/sample > obj/home.svg
-./obj/sample compare > obj/choices.svg
+for i in 0 1 2 3; do
+  for view in home compare menu empty; do
+    ./obj/sample "$view" "$i" > "obj/$view-$i.svg"
+  done
+done
 echo "PASS   UI layout and click targets"
 if [[ "${1:-}" == "--build" ]]; then
   python3 cross/res.py
   bash cross/build.sh obj/res.obj
   mkdir -p "$here/out"
-  cp BalosPluginInstaller.exe src/balos.ico obj/home.svg obj/choices.svg "$here/out/"
+  cp BalosPluginInstaller.exe src/balos.ico obj/*.svg "$here/out/"
   echo "Win64 cross-build and simulated previews saved in Tools/Linux/out/"
 fi

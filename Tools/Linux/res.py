@@ -7,8 +7,8 @@ def node(name,val=b'',children=(),txt=1):
  b=al(struct.pack('<HHH',0,len(val)//(1+txt),txt)+enc(name))+val
  for child in children:b=al(b)+child
  return struct.pack('<H',len(b))+b[2:]
-fixed=struct.pack('<13I',0xfeef04bd,65536,65537,0,65537,0,63,0,0x40004,1,0,0,0)
-texts={'CompanyName':'Balos','FileVersion':'1.1.0.0','ProductVersion':'1.1.0.0','FileDescription':'Balos Plugin Installer','ProductName':'Balos Plugin Installer','OriginalFilename':'BalosPluginInstaller.exe'}
+fixed=struct.pack('<13I',0xfeef04bd,65536,65538,0,65538,0,63,0,0x40004,1,0,0,0)
+texts={'CompanyName':'Balos','FileVersion':'1.2.0.0','ProductVersion':'1.2.0.0','FileDescription':'Balos Plugin Installer','ProductName':'Balos Plugin Installer','OriginalFilename':'BalosPluginInstaller.exe'}
 st=node('StringFileInfo',children=[node('040904B0',children=[node(k,enc(v)) for k,v in texts.items()])])
 var=node('VarFileInfo',children=[node('Translation',struct.pack('<HH',0x409,1200),txt=0)])
 ver=node('VS_VERSION_INFO',fixed,[st,var],0)

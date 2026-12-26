@@ -7,6 +7,24 @@ static W prefs[]=L"Software\\Balos\\Plugin Installer";
 static W errList[4096];
 static int rejected=0;
 static void alert(const W*s){MessageBoxW(win,s,title,0x30);}
+/* Language is per Windows user. An elevated review inherits the selected language. */
+static int languageIndex(const W*tag){
+    for(int i=0;i<LANG_COUNT;i++)if(same(tag,languageCodes[i]))return i;
+    return -1;
+}
+static void loadLanguage(void){
+    W value[16]={0};DWORD bytes=sizeof(value);
+    uiLang=LANG_EN;
+    if(!RegGetValueW(HKEY_CURRENT_USER,prefs,L"Language",2,0,value,&bytes)){
+        value[N(value)-1]=0;
+        int i=languageIndex(value);if(i>=0)uiLang=i;
+    }
+}
+static int saveLanguage(void){
+    const W*tag=languageCodes[uiLang];
+    return RegSetKeyValueW(HKEY_CURRENT_USER,prefs,L"Language",1,tag,(DWORD)((length(tag)+1)*sizeof(W)))==0;
+}
+
 static void refresh(void){InvalidateRect(win,0,0);}
 static void enumerateAdobe(const W*dir){
     Path pat,name;WIN32_FIND_DATAW fd;
@@ -74,22 +92,22 @@ static void reject(const W*f,const W*why){
 static void inputPath(const W*f){
     if(same(leaf(f),L"AfterFX.exe")){
         int t=addTarget(f,1);
-        if(t<0)reject(f,L"Periksa lokasi Support Files dan Plug-ins.");
+        if(t<0)reject(f,TXT(check_ae));
         else {remember(versions[t].path);firstV=(t/5)*5;}
     }else{
         int n=addSource(f);
-        if(n==-1)reject(f,L"Perlu .aex Windows x64 lokal yang bisa dibaca.");
+        if(n==-1)reject(f,TXT(invalid_aex));
         if(n==-2){
             for(int i=0;i<nf;++i)if(same(leaf(f),leaf(sources[i].path))){
                 W msg[800]={0};
-                append(msg,N(msg),L"Nama sama di daftar sumber.\r\n\r\nFile saat ini\r\n");
-                append(msg,N(msg),sources[i].path);append(msg,N(msg),L"\r\n\r\nFile baru\r\n");append(msg,N(msg),f);
-                append(msg,N(msg),L"\r\n\r\nGanti file dalam daftar?\r\nYes = Replace     /     No = Skip\r\nBelum ada file di AE yang diubah.");
+                append(msg,N(msg),TXT(duplicate));
+                append(msg,N(msg),sources[i].path);append(msg,N(msg),TXT(source_new));append(msg,N(msg),f);
+                append(msg,N(msg),TXT(replace_source));
                 if(MessageBoxW(win,msg,title,0x124)==6){pathcpy(sources[i].path,f);firstF=(i/4)*4;}
                 break;
             }
         }
-        if(n==-3)reject(f,L"Batas 32 file per proses.");
+        if(n==-3)reject(f,TXT(file_limit));
         if(n==1)firstF=((nf-1)/4)*4;
     }
 }
@@ -97,7 +115,7 @@ static void afterInput(void){
     if(page!=0)return;
     statusHome();
     if(rejected){
-        if(rejected>6)append(errList,N(errList),L"Beberapa file lain juga dilewati.");
+        if(rejected>6)append(errList,N(errList),TXT(more_skipped));
         alert(errList);
     }
     rejected=0;errList[0]=0;refresh();
@@ -106,7 +124,7 @@ static void acceptDrop(HDROP drop){
     if(page==0){
         UINT n=DragQueryFileW(drop,0xffffffff,0,0);
         for(UINT i=0;i<n;++i){
-            Path p;if(DragQueryFileW(drop,i,0,0)>=PATHN){reject(L"File",L"Jalur terlalu panjang.");continue;}
+            Path p;if(DragQueryFileW(drop,i,0,0)>=PATHN){reject(TXT(file),TXT(path_long));continue;}
             if(DragQueryFileW(drop,i,p,PATHN))inputPath(p);
         }
     }
@@ -116,14 +134,14 @@ static W picked[32768];
 static void choose(int ae){
     OPENFILENAMEW dlg={0};picked[0]=0;
     dlg.lStructSize=sizeof(dlg);dlg.hwndOwner=win;dlg.lpstrFile=picked;dlg.nMaxFile=N(picked);
-    dlg.lpstrFilter=ae?L"After Effects (AfterFX.exe)\0AfterFX.exe\0":L"Plug-in After Effects (*.aex)\0*.aex\0";
-    dlg.lpstrTitle=ae?L"Pilih AfterFX.exe di dalam Support Files":L"Pilih satu atau beberapa file .aex";
+    dlg.lpstrFilter=ae?L"After Effects (AfterFX.exe)\0AfterFX.exe\0":TXT(filter);
+    dlg.lpstrTitle=ae?TXT(choose_ae):TXT(choose_plugins);
     dlg.Flags=0x80000|0x1000|0x800|8|4|(ae?0:0x200);
-    if(!GetOpenFileNameW(&dlg)){if(CommDlgExtendedError())alert(L"Jendela pemilihan gagal. Coba tarik file atau pilih lebih sedikit berkas.");return;}
+    if(!GetOpenFileNameW(&dlg)){if(CommDlgExtendedError())alert(TXT(picker_error));return;}
     W*next=picked+length(picked)+1;
     if(ae||dlg.nFileOffset<length(picked))inputPath(picked);
     else for(;next<picked+N(picked)&&*next;next+=length(next)+1){
-        Path p;if(join(p,picked,next))inputPath(p);else reject(next,L"Jalur terlalu panjang.");
+        Path p;if(join(p,picked,next))inputPath(p);else reject(next,TXT(path_long));
     }
     afterInput();
 }
@@ -139,7 +157,8 @@ static int quoted(const W*p){
 static int elevate(void){
     Path exe;DWORD n=GetModuleFileNameW(0,exe,PATHN);
     if(!n||n>=PATHN)return 0;
-    copystr(cmd,N(cmd),L"--tinjau");
+    copystr(cmd,N(cmd),L"--tinjau --lang ");
+    if(!append(cmd,N(cmd),languageCodes[uiLang]))return 0;
     for(int i=0;i<nf;i++)if(!quoted(sources[i].path))return 0;
     if(!append(cmd,N(cmd),L" --tujuan"))return 0;
     for(int i=0;i<nv;i++)if(versions[i].checked&&!quoted(versions[i].path))return 0;
@@ -148,8 +167,13 @@ static int elevate(void){
 }
 static int fromArgs(int n,W**a){
     if(n<5||!same(a[1],L"--tinjau"))return 0;
-    int mode=0;
-    for(int i=2;i<n;i++){
+    int mode=0,start=2;
+    if(same(a[2],L"--lang")){
+        if(n<7)return 0;
+        int i=languageIndex(a[3]);if(i<0)return 0;
+        uiLang=i;start=4;
+    }
+    for(int i=start;i<n;i++){
         if(!mode&&same(a[i],L"--tujuan")){mode=1;continue;}
         if(!mode){if(addSource(a[i])!=1)return 0;}
         else if(addTarget(a[i],1)<0)return 0;

@@ -1,0 +1,7 @@
+{
+  "files.associations": {
+    "*.h": "c"
+  },
+  "C_Cpp.default.cStandard": "c11",
+  "C_Cpp.default.intelliSenseMode": "windows-msvc-x64"
+}

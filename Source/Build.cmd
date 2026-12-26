@@ -17,12 +17,12 @@ where rc.exe >nul 2>&1 || goto needsvs
 if not exist "build" mkdir "build"
 rc.exe /nologo /fo build\Balos.res Balos.rc || goto failed
 cl.exe /nologo /TC /std:c11 /utf-8 /W3 /O2 /MT /Fo:build\Balos.obj Balos.c build\Balos.res /link /SUBSYSTEM:WINDOWS /MACHINE:X64 /MANIFEST:NO /DYNAMICBASE /NXCOMPAT /OUT:build\BalosPluginInstaller.exe kernel32.lib user32.lib gdi32.lib shell32.lib comdlg32.lib advapi32.lib dwmapi.lib || goto failed
-echo Selesai. Lihat build\BalosPluginInstaller.exe
+echo Build complete. Open build\BalosPluginInstaller.exe
 pause
 exit /b 0
 :needsvs
-echo Pasang Desktop development with C++ dan Windows SDK melalui Visual Studio Installer.
+echo Install Desktop development with C++ and Windows SDK in Visual Studio Installer.
 :failed
-echo Build gagal. Cek pesan error pertama.
+echo Build failed. Check the first error message.
 pause
 exit /b 1

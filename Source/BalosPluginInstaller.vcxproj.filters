@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Kode aplikasi"><UniqueIdentifier>{0439473B-9DC6-5BB2-AB77-0656173D69D7}</UniqueIdentifier></Filter>
-    <Filter Include="Ikon dan versi"><UniqueIdentifier>{1A16237C-B864-5430-B8A1-3C808CD6167D}</UniqueIdentifier></Filter>
-    <Filter Include="Build dan panduan"><UniqueIdentifier>{42AB9D5E-C1D6-5DA7-9422-149170F631C0}</UniqueIdentifier></Filter>
+    <Filter Include="Application"><UniqueIdentifier>{0439473B-9DC6-5BB2-AB77-0656173D69D7}</UniqueIdentifier></Filter>
+    <Filter Include="Icon and version"><UniqueIdentifier>{1A16237C-B864-5430-B8A1-3C808CD6167D}</UniqueIdentifier></Filter>
+    <Filter Include="Build and documentation"><UniqueIdentifier>{42AB9D5E-C1D6-5DA7-9422-149170F631C0}</UniqueIdentifier></Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Balos.c"><Filter>Kode aplikasi</Filter></ClCompile>
+    <ClCompile Include="Balos.c"><Filter>Application</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="window.h"><Filter>Kode aplikasi</Filter></ClInclude>
-    <ClInclude Include="desktop.h"><Filter>Kode aplikasi</Filter></ClInclude>
-    <ClInclude Include="install.h"><Filter>Kode aplikasi</Filter></ClInclude>
-    <ClInclude Include="activity.h"><Filter>Kode aplikasi</Filter></ClInclude>
-    <ClInclude Include="abi_x64.h"><Filter>Build dan panduan</Filter></ClInclude>
+    <ClInclude Include="window.h"><Filter>Application</Filter></ClInclude>
+    <ClInclude Include="languages.h"><Filter>Application</Filter></ClInclude>
+    <ClInclude Include="desktop.h"><Filter>Application</Filter></ClInclude>
+    <ClInclude Include="install.h"><Filter>Application</Filter></ClInclude>
+    <ClInclude Include="activity.h"><Filter>Application</Filter></ClInclude>
+    <ClInclude Include="abi_x64.h"><Filter>Build and documentation</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="Balos.rc"><Filter>Ikon dan versi</Filter></ResourceCompile>
+    <ResourceCompile Include="Balos.rc"><Filter>Icon and version</Filter></ResourceCompile>
   </ItemGroup>
   <ItemGroup>
-    <None Include="balos.svg"><Filter>Ikon dan versi</Filter></None>
-    <None Include="balos.ico"><Filter>Ikon dan versi</Filter></None>
-    <None Include="balos.manifest"><Filter>Ikon dan versi</Filter></None>
-    <None Include="Build.cmd"><Filter>Build dan panduan</Filter></None>
-    <None Include="..\README.md"><Filter>Build dan panduan</Filter></None>
+    <None Include="balos.svg"><Filter>Icon and version</Filter></None>
+    <None Include="balos.ico"><Filter>Icon and version</Filter></None>
+    <None Include="balos.manifest"><Filter>Icon and version</Filter></None>
+    <None Include="Build.cmd"><Filter>Build and documentation</Filter></None>
+    <None Include="..\README.md"><Filter>Build and documentation</Filter></None>
   </ItemGroup>
 </Project>

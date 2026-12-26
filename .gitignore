@@ -1,0 +1,7 @@
+.vs/
+Source/build/
+*.vcxproj.user
+*.suo
+__pycache__/
+*.pyc
+Tools/Linux/out/

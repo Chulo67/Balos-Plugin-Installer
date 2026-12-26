@@ -5,6 +5,7 @@
 #define MAXOP (MAXF*MAXV)
 #define N(a) ((int)(sizeof(a)/sizeof((a)[0])))
 typedef wchar_t W;
+#include "languages.h"
 typedef W Path[PATHN];
 typedef unsigned char Byte;
 typedef struct {Path path;int checked;} Target;
@@ -175,20 +176,20 @@ static int willWrite(const Operation*o){
 }
 static void describe(const Operation*o){
     switch(o->state){
-        case NEW_FILE: logS(L"  [Baru] ");break;
-        case CONFLICT: logS(o->replace?L"  [Replace + cadangan] ":L"  [Skip] ");break;
-        case SKIP_ACTIVE: logS(L"  [Dilewati · AE atau render aktif] ");break;
-        case SKIP_UNKNOWN: logS(L"  [Dilewati · proses AE belum terverifikasi] ");break;
-        case SKIP_SCAN: logS(L"  [Dilewati · folder tidak terbaca lengkap] ");break;
-        case SKIP_SELF: logS(L"  [Dilewati · sumber juga tujuan] ");break;
-        case SKIP_MULTI: logS(L"  [Dilewati · beberapa lokasi bernama sama, periksa manual] ");break;
-        default: logS(L"  [Dilewati · periksa izin, file atau panjang jalur] ");break;
+        case NEW_FILE: logS(TXT(log_new));break;
+        case CONFLICT: logS(o->replace?TXT(log_replace):TXT(log_skip));break;
+        case SKIP_ACTIVE: logS(TXT(log_running));break;
+        case SKIP_UNKNOWN: logS(TXT(log_unknown));break;
+        case SKIP_SCAN: logS(TXT(log_unreadable));break;
+        case SKIP_SELF: logS(TXT(log_same));break;
+        case SKIP_MULTI: logS(TXT(log_multiple));break;
+        default: logS(TXT(log_permissions));break;
     }
     ln(o->dest[0]?o->dest:leaf(sources[o->file].path));
 }
 static void reviewLog(void){
     resetLog();toWrite=modified=skipped=0;
-    ln(L"SUMBER");for(int f=0;f<nf;++f)ln(sources[f].path);
+    ln(TXT(sources));for(int f=0;f<nf;++f)ln(sources[f].path);
     int last=-1;
     for(int j=0;j<opCount;++j){
         Operation*o=ops+j;
@@ -196,7 +197,7 @@ static void reviewLog(void){
         if(willWrite(o)){++toWrite;if(o->state==CONFLICT)++modified;}else ++skipped;
         describe(o);
     }
-    if(modified){ln(L"");ln(L"Cadangan di setiap Support Files yang diperbarui");logS(L"Balos Plugin Backups\\");ln(runID);}
+    if(modified){ln(L"");ln(TXT(backup_location));logS(L"Balos Plugin Backups\\");ln(runID);}
 }
 static int safeDest(const Operation*o){
     Path dir,p;
@@ -245,7 +246,7 @@ static int skipBusy(int v){
     int status=targetStatus(v);
     if(status==IDLE_AE)return 0;
     ++skipped;
-    ln(status==ACTIVE_AE?L"  Dilewati karena AE atau render tujuan mulai berjalan.":L"  Dilewati karena lokasi proses AE belum terverifikasi.");
+    ln(status==ACTIVE_AE?TXT(late_running):TXT(late_unknown));
     return 1;
 }
 
@@ -253,7 +254,7 @@ static int stillCurrent(const W*p,const WIN32_FILE_ATTRIBUTE_DATA*stamp){
     WIN32_FILE_ATTRIBUTE_DATA now;return fileInfo(p,&now)&&sameStamp(&now,stamp);
 }
 static void errorLine(const W*msg,DWORD code){
-    failed++;logS(L"  GAGAL   ");logS(msg);if(code){logS(L" (Windows ");logN(code);logS(L")");}ln(L"");
+    failed++;logS(TXT(failed));logS(msg);if(code){logS(L" (Windows ");logN(code);logS(L")");}ln(L"");
 }
 static void installOne(Operation*o){
     const int f=o->file,v=o->version,update=o->state==CONFLICT;
@@ -262,24 +263,24 @@ static void installOne(Operation*o){
     ln(dest);
     if(skipBusy(v))return;
     if(!validAE(versions[v].path)||!safeDest(o)||!validPlugin(src)||!stillCurrent(src,&o->src)){
-        errorLine(L"Berkas atau folder berubah sejak ditinjau. Tinjau ulang.",0);return;}
+        errorLine(TXT(source_changed),0);return;}
     if(update){
-        if(!stillCurrent(dest,&o->old)){errorLine(L"Versi lama berubah. Tinjau ulang.",0);return;}
-        if(!backupPath(v,f,bak,1)||!CopyFileW(dest,bak,1)){errorLine(L"Cadangan gagal. Berkas lama tetap ada.",GetLastError());return;}
-        if(compareFiles(dest,bak)!=1){errorLine(L"Cadangan gagal diverifikasi.",0);return;}
-        logS(L"  Cadangan   ");ln(bak);
+        if(!stillCurrent(dest,&o->old)){errorLine(TXT(dest_changed),0);return;}
+        if(!backupPath(v,f,bak,1)||!CopyFileW(dest,bak,1)){errorLine(TXT(backup_failed),GetLastError());return;}
+        if(compareFiles(dest,bak)!=1){errorLine(TXT(backup_verify),0);return;}
+        logS(TXT(backup));ln(bak);
     }
     if(!join(dir,versions[v].path,L"Plug-ins")||!join(tmp,dir,L"~Balos-")||!append(tmp,PATHN,runID)||!append(tmp,PATHN,L".tmp")){
-        errorLine(L"Jalur sementara terlalu panjang.",0);return;}
-    if(!CopyFileW(src,tmp,1)){errorLine(L"Penyalinan gagal.",GetLastError());return;}
+        errorLine(TXT(tmp_long),0);return;}
+    if(!CopyFileW(src,tmp,1)){errorLine(TXT(copy_error),GetLastError());return;}
     if(compareFiles(src,tmp)!=1||!stillCurrent(src,&o->src)||!validAE(versions[v].path)||!safeDest(o)||
        (update&&(!stillCurrent(dest,&o->old)||compareFiles(dest,bak)!=1))){
-        DeleteFileW(tmp);errorLine(L"Verifikasi gagal atau berkas berubah.",0);return;}
+        DeleteFileW(tmp);errorLine(TXT(verify_error),0);return;}
     if(skipBusy(v)){DeleteFileW(tmp);return;}
     if(!MoveFileExW(tmp,dest,8|(update?1:0))){
-        DWORD reason=GetLastError();DeleteFileW(tmp);errorLine(L"Periksa izin dan file yang sedang dipakai di tujuan.",reason);return;}
-    if(compareFiles(src,dest)!=1){errorLine(L"Berkas sudah dipindah, tetapi verifikasi akhir gagal. Periksa tujuan.",0);return;}
-    done++;ln(update?L"  OK   Diperbarui dan diverifikasi.":L"  OK   Terpasang dan diverifikasi.");
+        DWORD reason=GetLastError();DeleteFileW(tmp);errorLine(TXT(in_use),reason);return;}
+    if(compareFiles(src,dest)!=1){errorLine(TXT(final_error),0);return;}
+    done++;ln(update?TXT(updated):TXT(installed));
 }
 static void installPlan(void){
     resetLog();done=failed=0;
@@ -295,9 +296,9 @@ static void installPlan(void){
         Path root;
         if(!ok||!buildDest(v,f,root)||
            (same(root,o->dest)?occurrences[f]!=0:(occurrences[f]!=1||!same(nested[f],o->dest)||GetFileAttributesW(root)!=0xffffffffu||GetLastError()!=2))){
-            ln(o->dest);errorLine(L"Isi folder berubah atau tidak terbaca. Tinjau ulang.",0);continue;
+            ln(o->dest);errorLine(TXT(scan_changed),0);continue;
         }
         installOne(o);
     }
-    ln(L"");logS(L"Berhasil ");logN(done);logS(L"    Dilewati ");logN(skipped);logS(L"    Gagal ");logN(failed);ln(L"");
+    ln(L"");logS(TXT(total_ok));logN(done);logS(TXT(total_skip));logN(skipped);logS(TXT(total_failed));logN(failed);ln(L"");
 }
