@@ -1,0 +1,125 @@
+#pragma once
+typedef __WCHAR_TYPE__ wchar_t;
+typedef void *HANDLE,*HWND,*HDC,*HINSTANCE,*HGDIOBJ,*HFONT,*HBRUSH,*HKEY,*HCURSOR,*HICON,*HBITMAP,*HDROP;
+typedef unsigned int DWORD,UINT,COLORREF;
+typedef unsigned short WORD;
+typedef int BOOL,LONG;
+typedef unsigned long long WPARAM,ULONG_PTR;
+typedef long long LPARAM,LRESULT,LONG_PTR;
+typedef wchar_t *LPWSTR;
+typedef const wchar_t *LPCWSTR;
+#define CALLBACK
+#define WINAPI
+#define MAX_PATH 260
+#define INVALID_HANDLE_VALUE ((HANDLE)-1)
+#define HKEY_LOCAL_MACHINE ((HKEY)(LONG_PTR)-2147483646)
+#define HKEY_CURRENT_USER ((HKEY)(LONG_PTR)-2147483647)
+#define RGB(r,g,b) ((DWORD)((r)|((g)<<8)|((b)<<16)))
+#define MAKEINTRESOURCEW(n) ((LPWSTR)(ULONG_PTR)(n))
+typedef struct {int x,y;} POINT;
+typedef struct {int left,top,right,bottom;} RECT;
+typedef struct {DWORD lo,hi;} FILETIME;
+typedef struct {WORD wYear,wMonth,wDayOfWeek,wDay,wHour,wMinute,wSecond,wMilliseconds;} SYSTEMTIME;
+typedef struct {DWORD dwFileAttributes; FILETIME ftCreationTime,ftLastAccessTime,ftLastWriteTime; DWORD nFileSizeHigh,nFileSizeLow;} WIN32_FILE_ATTRIBUTE_DATA;
+typedef struct {DWORD dwFileAttributes;FILETIME ftCreationTime,ftLastAccessTime,ftLastWriteTime;DWORD nFileSizeHigh,nFileSizeLow,dwReserved0,dwReserved1;wchar_t cFileName[260],cAlternateFileName[14];} WIN32_FIND_DATAW;
+typedef struct {DWORD dwSize,cntUsage,th32ProcessID; ULONG_PTR th32DefaultHeapID;DWORD th32ModuleID,cntThreads,th32ParentProcessID;LONG pcPriClassBase;DWORD dwFlags;wchar_t szExeFile[260];} PROCESSENTRY32W;
+typedef struct {UINT style;LRESULT (*lpfnWndProc)(HWND,UINT,WPARAM,LPARAM);int cbClsExtra,cbWndExtra;HINSTANCE hInstance;HICON hIcon;HCURSOR hCursor;HBRUSH hbrBackground;LPCWSTR lpszMenuName,lpszClassName;} WNDCLASSW;
+typedef struct {HWND hwnd;UINT message;WPARAM wParam;LPARAM lParam;DWORD time;POINT pt;DWORD lPrivate;} MSG;
+typedef struct {HDC hdc;int fErase;RECT rcPaint;int fRestore,fIncUpdate;unsigned char rgbReserved[32];} PAINTSTRUCT;
+typedef struct {DWORD lStructSize;HWND hwndOwner;HINSTANCE hInstance;LPCWSTR lpstrFilter;LPWSTR lpstrCustomFilter;DWORD nMaxCustFilter,nFilterIndex;LPWSTR lpstrFile;DWORD nMaxFile;LPWSTR lpstrFileTitle;DWORD nMaxFileTitle;LPCWSTR lpstrInitialDir,lpstrTitle;DWORD Flags;WORD nFileOffset,nFileExtension;LPCWSTR lpstrDefExt;LPARAM lCustData;void*lpfnHook;LPCWSTR lpTemplateName;void*pvReserved;DWORD dwReserved,FlagsEx;} OPENFILENAMEW;
+_Static_assert(sizeof(OPENFILENAMEW)==152&&sizeof(PROCESSENTRY32W)==568&&sizeof(WNDCLASSW)==72&&sizeof(WIN32_FIND_DATAW)==592&&sizeof(MSG)==48&&sizeof(PAINTSTRUCT)==72&&sizeof(WIN32_FILE_ATTRIBUTE_DATA)==36,"Win64 structure mismatch");
+#define API(lib,type,name,...) extern type name(__VA_ARGS__)
+API(KERNEL32,HINSTANCE,GetModuleHandleW,LPCWSTR);
+API(KERNEL32,DWORD,GetModuleFileNameW,HINSTANCE,LPWSTR,DWORD);
+API(KERNEL32,LPWSTR,GetCommandLineW,void);
+API(KERNEL32,DWORD,GetLastError,void);
+API(KERNEL32,void,ExitProcess,UINT);
+API(KERNEL32,int,CompareStringOrdinal,LPCWSTR,int,LPCWSTR,int,BOOL);
+API(KERNEL32,DWORD,GetFullPathNameW,LPCWSTR,DWORD,LPWSTR,LPWSTR*);
+API(KERNEL32,DWORD,GetEnvironmentVariableW,LPCWSTR,LPWSTR,DWORD);
+API(KERNEL32,DWORD,GetLogicalDrives,void);
+API(KERNEL32,UINT,GetDriveTypeW,LPCWSTR);
+API(KERNEL32,DWORD,GetFileAttributesW,LPCWSTR);
+API(KERNEL32,int,GetFileAttributesExW,LPCWSTR,int,void*);
+API(KERNEL32,HANDLE,FindFirstFileW,LPCWSTR,WIN32_FIND_DATAW*);
+API(KERNEL32,int,FindNextFileW,HANDLE,WIN32_FIND_DATAW*);
+API(KERNEL32,int,FindClose,HANDLE);
+API(KERNEL32,HANDLE,CreateFileW,LPCWSTR,DWORD,DWORD,void*,DWORD,DWORD,HANDLE);
+API(KERNEL32,int,CloseHandle,HANDLE);
+API(KERNEL32,int,ReadFile,HANDLE,void*,DWORD,DWORD*,void*);
+API(KERNEL32,DWORD,SetFilePointer,HANDLE,LONG,LONG*,DWORD);
+API(KERNEL32,int,CopyFileW,LPCWSTR,LPCWSTR,int);
+API(KERNEL32,int,MoveFileExW,LPCWSTR,LPCWSTR,DWORD);
+API(KERNEL32,int,DeleteFileW,LPCWSTR);
+API(KERNEL32,int,CreateDirectoryW,LPCWSTR,void*);
+API(KERNEL32,void,GetLocalTime,SYSTEMTIME*);
+API(KERNEL32,DWORD,GetCurrentProcessId,void);
+API(KERNEL32,HANDLE,CreateToolhelp32Snapshot,DWORD,DWORD);
+API(KERNEL32,int,Process32FirstW,HANDLE,PROCESSENTRY32W*);
+API(KERNEL32,int,Process32NextW,HANDLE,PROCESSENTRY32W*);
+API(KERNEL32,HANDLE,CreateThread,void*,ULONG_PTR,DWORD (*)(void *),void*,DWORD,DWORD*);
+API(KERNEL32,void*,LocalFree,void*);
+API(ADVAPI32,LONG,RegOpenKeyExW,HKEY,LPCWSTR,DWORD,DWORD,HKEY*);
+API(ADVAPI32,LONG,RegCloseKey,HKEY);
+API(ADVAPI32,LONG,RegEnumKeyExW,HKEY,DWORD,LPWSTR,DWORD*,DWORD*,LPWSTR,DWORD*,FILETIME*);
+API(ADVAPI32,LONG,RegGetValueW,HKEY,LPCWSTR,LPCWSTR,DWORD,DWORD*,void*,DWORD*);
+API(ADVAPI32,LONG,RegSetKeyValueW,HKEY,LPCWSTR,LPCWSTR,DWORD,const void*,DWORD);
+API(SHELL32,int,IsUserAnAdmin,void);
+API(SHELL32,void,DragAcceptFiles,HWND,int);
+API(SHELL32,void,DragFinish,HDROP);
+API(SHELL32,UINT,DragQueryFileW,HDROP,UINT,LPWSTR,UINT);
+API(SHELL32,HINSTANCE,ShellExecuteW,HWND,LPCWSTR,LPCWSTR,LPCWSTR,LPCWSTR,int);
+API(SHELL32,LPWSTR*,CommandLineToArgvW,LPCWSTR,int*);
+API(COMDLG32,int,GetOpenFileNameW,OPENFILENAMEW*);
+API(COMDLG32,DWORD,CommDlgExtendedError,void);
+API(USER32,int,MessageBoxW,HWND,LPCWSTR,LPCWSTR,UINT);
+API(USER32,int,SetProcessDPIAware,void);
+API(USER32,HDC,GetDC,HWND);
+API(USER32,int,ReleaseDC,HWND,HDC);
+API(USER32,int,SystemParametersInfoW,UINT,UINT,void*,UINT);
+API(USER32,HCURSOR,LoadCursorW,HINSTANCE,LPCWSTR);
+API(USER32,HICON,LoadIconW,HINSTANCE,LPCWSTR);
+API(USER32,HCURSOR,SetCursor,HCURSOR);
+API(USER32,WORD,RegisterClassW,const WNDCLASSW*);
+API(USER32,HWND,CreateWindowExW,DWORD,LPCWSTR,LPCWSTR,DWORD,int,int,int,int,HWND,void*,HINSTANCE,void*);
+API(USER32,int,ShowWindow,HWND,int);
+API(USER32,int,UpdateWindow,HWND);
+API(USER32,int,AdjustWindowRectEx,RECT*,DWORD,BOOL,DWORD);
+API(USER32,LRESULT,DefWindowProcW,HWND,UINT,WPARAM,LPARAM);
+API(USER32,LRESULT,SendMessageW,HWND,UINT,WPARAM,LPARAM);
+API(USER32,int,PostMessageW,HWND,UINT,WPARAM,LPARAM);
+API(USER32,int,DestroyWindow,HWND);
+API(USER32,void,PostQuitMessage,int);
+API(USER32,int,GetMessageW,MSG*,HWND,UINT,UINT);
+API(USER32,int,TranslateMessage,const MSG*);
+API(USER32,LRESULT,DispatchMessageW,const MSG*);
+API(USER32,int,InvalidateRect,HWND,const RECT*,int);
+API(USER32,HDC,BeginPaint,HWND,PAINTSTRUCT*);
+API(USER32,int,EndPaint,HWND,const PAINTSTRUCT*);
+API(USER32,int,FillRect,HDC,const RECT*,HBRUSH);
+API(USER32,int,DrawTextW,HDC,LPCWSTR,int,RECT*,UINT);
+API(USER32,int,SetWindowTextW,HWND,LPCWSTR);
+API(USER32,HWND,SetFocus,HWND);
+API(USER32,short,GetKeyState,int);
+API(USER32,int,GetCursorPos,POINT*);
+API(USER32,int,ScreenToClient,HWND,POINT*);
+API(USER32,int,DrawFocusRect,HDC,const RECT*);
+API(GDI32,HDC,CreateCompatibleDC,HDC);
+API(GDI32,HBITMAP,CreateCompatibleBitmap,HDC,int,int);
+API(GDI32,int,DeleteDC,HDC);
+API(GDI32,HBRUSH,CreateSolidBrush,COLORREF);
+API(GDI32,HGDIOBJ,GetStockObject,int);
+API(GDI32,HGDIOBJ,SelectObject,HDC,HGDIOBJ);
+API(GDI32,int,DeleteObject,HGDIOBJ);
+API(GDI32,COLORREF,SetTextColor,HDC,COLORREF);
+API(GDI32,COLORREF,SetBkColor,HDC,COLORREF);
+API(GDI32,int,SetBkMode,HDC,int);
+API(GDI32,int,GetDeviceCaps,HDC,int);
+API(GDI32,int,RoundRect,HDC,int,int,int,int,int,int);
+API(GDI32,int,BitBlt,HDC,int,int,int,int,HDC,int,int,DWORD);
+API(GDI32,HFONT,CreateFontW,int,int,int,int,int,DWORD,DWORD,DWORD,DWORD,DWORD,DWORD,DWORD,DWORD,LPCWSTR);
+
+API(KERNEL32,HANDLE,OpenProcess,DWORD,int,DWORD);
+API(KERNEL32,int,QueryFullProcessImageNameW,HANDLE,DWORD,LPWSTR,DWORD*);
+API(KERNEL32,DWORD,GetFinalPathNameByHandleW,HANDLE,LPWSTR,DWORD,DWORD);
+API(DWMAPI,LONG,DwmSetWindowAttribute,HWND,DWORD,const void*,DWORD);
